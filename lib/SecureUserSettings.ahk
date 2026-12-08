@@ -6,9 +6,9 @@
 
 class SecureUserSettings extends UserSettings {
 	file => "UserSettings.ini"
-	Get(Key) => this.Decrypt(this.Read(this.SectionName(),"s" this.KeyName(Key)))
-	Remove(Key:=unset) => (IsSet(Key) ? this.Delete(this.SectionName(),"s" this.KeyName(Key)) : this.Delete(this.SectionName()))
-	Set(Key,Value) => this.Write(this.Encrypt(Value),this.SectionName(),"s" this.KeyName(Key))
+	Get(Key) => this.Decrypt(this.Read(this.SectionName(),"$" this.KeyName(Key)))
+	Remove(Key:=unset) => (IsSet(Key) ? this.Delete(this.SectionName(),"$" this.KeyName(Key)) : this.Delete(this.SectionName()))
+	Set(Key,Value) => this.Write(this.Encrypt(Value),this.SectionName(),"$" this.KeyName(Key))
 	Encrypt(str) => System.User.Encrypt(str)
 	Decrypt(str) => System.User.Decrypt(str)
 }
