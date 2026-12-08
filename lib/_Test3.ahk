@@ -4,43 +4,61 @@
 #Include SecureUserSettings.ahk
 #Include Script.ahk
 #Include System.ahk
+#Include Void.ahk
+
 F7::Script.Exit()
+
 SettingsFile := "SettingsTest.ini"
 
-class SecureSettings extends SecureUserSettings {
+class UserConfig extends SecureUserSettings {
 	file => SettingsFile
 }
 
-Settings := SecureSettings()
+class SessionConfig extends SecureSessionSettings {
+	file => SettingsFile
+}
 
-Settings.Set("setting1","foobar1")
-Settings.Set("setting2","foobar2")
-Settings.Set("setting3","String3")
-Settings.Set("Some Other Setting","Some Other Value Some Other Value ")
+class SecureSessionSettings extends SecureUserSettings {
+	file => "SettingsTest.ini"
+	__New() => Void(super.__New(),OnExit(ObjBindMethod(this,"CleanupSessionSettings")))
+	Get(Key) => this.Decrypt(this.Read(this.SectionName(),"*" this.KeyName(Key)))
+	Remove(Key:=unset) => (IsSet(Key) ? this.Delete(this.SectionName(),"*" this.KeyName(Key)) : this.Delete(this.SectionName()))
+	Set(Key,Value) => this.Write(this.Encrypt(Value),this.SectionName(),"*" this.KeyName(Key))
+	CleanupSessionSettings(*) => Void(content := FileRead(this.file),newContent := RegExReplace(content, "m)^[ \t]*\*.*\R?", ""),FileOpen(this.file, "w").Write(newContent))
+}
 
-MsgBox(System.Get("SM_CXICONSPACING") "`n`n" Settings.Get("Some Other Setting"))
-/*
-Settings.Remove("Some Other Setting")
-Settings.Remove("setting1")
-Settings.Remove("setting2")
-Settings.Remove("setting3")
-*/
-Settings.Remove()
+class Queue extends Array {
+	available() => this.Length
+	next() => this.first()
+	first() => this.Length ? this.RemoveAt(1) : unset 
+	last() => this.Length ? this.Pop() : unset
+	class FIFO extends Queue {
+		next() => this.first()
+	}
+	class LIFO extends Queue {
+		next() => this.last()
+	}
+}
 
-Script.ListLines()
+Config := UserConfig()
+Session := SessionConfig()
+
+Config.Set("1","One")
+Config.Set("2","Two")
+Config.Set("3","Three")
+Config.Set("4","Four")
+Config.Set("5","Five")
+
+Session.Set("1","One")
+Session.Set("2","Two")
+Session.Set("3","Three")
+Session.Set("4","Four")
+Session.Set("5","Five")
+
+MsgBox(System.Get("SM_CXICONSPACING") "`n`n" Config.Get("4"))
+
+Config.Remove("3")
+
+Script.ListVars()
 Script.Pause()
 Script.Exit()
-;encrypted := System.User.Encrypt(text)
-;encrypted2 := System.User.Encrypt(text)
-;hash := System.Hash.MD5.String(encrypted)
-;decrypted := System.User.Decrypt(encrypted)
-;decrypted2 := System.User.Decrypt(encrypted2)
-;MsgBox("Encrypted (Base64):`n" encrypted "`n`nEncrypted (Base64):`n" encrypted2 "`n`nDecrypted:`n" decrypted "`n`nDecrypted:`n" decrypted2 "`n`nHash:`n" hash)
-
-
-
-
-
-
-
-
