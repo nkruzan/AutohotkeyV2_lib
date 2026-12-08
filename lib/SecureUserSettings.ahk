@@ -2,20 +2,15 @@
 #Requires AutoHotkey v2.0
 
 #Include System.ahk
-#Include IniFile.ahk
-#Include DynamicObject_v2.ahk
+#Include UserSettings.ahk
 
-class SecureUserSettings extends DynamicObject_v2 {
+class SecureUserSettings extends UserSettings {
 	file => "UserSettings.ini"
-	__Imports => [IniFile]
 	Get(Key) => this.Decrypt(this.Read(this.SectionName(),"s" this.KeyName(Key)))
 	Remove(Key:=unset) => (IsSet(Key) ? this.Delete(this.SectionName(),"s" this.KeyName(Key)) : this.Delete(this.SectionName()))
 	Set(Key,Value) => this.Write(this.Encrypt(Value),this.SectionName(),"s" this.KeyName(Key))
 	Encrypt(str) => System.User.Encrypt(str)
 	Decrypt(str) => System.User.Decrypt(str)
-	Hash(str) => System.Hash.MD5.String(str)
-	SectionName() => this.Hash(A_UserName)
-	KeyName(Key) => this.Hash(Key)
 }
 
 /*
