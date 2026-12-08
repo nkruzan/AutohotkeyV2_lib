@@ -3,6 +3,7 @@
 
 #Include SecureUserSettings.ahk
 #Include Script.ahk
+#Include System.ahk
 F7::Script.Exit()
 SettingsFile := "SettingsTest.ini"
 
@@ -17,7 +18,7 @@ Settings.Set("setting2","foobar2")
 Settings.Set("setting3","String3")
 Settings.Set("Some Other Setting","Some Other Value Some Other Value ")
 
-MsgBox(Settings.Get("Some Other Setting"))
+MsgBox(System.Get("SM_CXICONSPACING") "`n`n" Settings.Get("Some Other Setting"))
 /*
 Settings.Remove("Some Other Setting")
 Settings.Remove("setting1")

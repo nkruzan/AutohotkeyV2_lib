@@ -3,7 +3,7 @@
 
 class System extends Object {
 	#Include System.Constants.ahk
-	static Get(Key) => SysGet(System.Constants.Key)
+	static Get(Key) => SysGet(System.Constants[Key])
 
 	class Hash extends Object {
 		class MD5 {
