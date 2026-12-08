@@ -1,7 +1,7 @@
 ;Author: Nicholas Kruzan [nickkruzan@gmail.com]12-5-26
 #Requires AutoHotkey v2.0
 
-#Include DynamicObject.ahk
+#Include DynamicObject_v2.ahk
 #Include Dictionary.ahk
 #Include ShellHook.ahk
 #Include AutomationTarget_Window.ahk
@@ -21,7 +21,7 @@ class AdHocAutomation extends AutomationTarget_Application {
 	}
 }
 
-class AutomationTarget_Application extends DynamicObject {
+class AutomationTarget_Application extends DynamicObject_v2 {
 	exe := "Autohotkey64.exe"
 	ahk_exe := "ahk_exe " this.exe
 	Instances := Dictionary()

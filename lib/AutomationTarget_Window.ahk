@@ -2,7 +2,7 @@
 #Requires AutoHotkey v2.0
 
 
-#Include DynamicObject.ahk
+#Include DynamicObject_v2.ahk
 #Include Dictionary.ahk
 #Include Window.ahk
 #Include WindowProc.ahk
@@ -10,7 +10,7 @@
 #Include Void.ahk
 #Include AutomationTarget_Control.ahk
 
-class AutomationTarget_Window extends DynamicObject {
+class AutomationTarget_Window extends DynamicObject_v2 {
 	hwnd := ""
 	controls := Dictionary()
 	__New(hwnd){
