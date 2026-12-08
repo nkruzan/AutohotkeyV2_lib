@@ -8,14 +8,15 @@
 
 F7::Script.Exit()
 
-SettingsFile := "SettingsTest.ini"
+Script.Globals["SettingsFile"] := "SettingsTest.ini"
+;SettingsFile := Script.Globals["SettingsFile"]
 
 class UserConfig extends SecureUserSettings {
-	file => SettingsFile
+	file => Script.Globals["SettingsFile"]
 }
 
 class SessionConfig extends SecureSessionSettings {
-	file => SettingsFile
+	file => Script.Globals["SettingsFile"]
 }
 
 class SecureSessionSettings extends SecureUserSettings {
@@ -55,7 +56,13 @@ Session.Set("3","Three")
 Session.Set("4","Four")
 Session.Set("5","Five")
 
-MsgBox(System.Get("SM_CXICONSPACING") "`n`n" Config.Get("4"))
+MsgBox(
+	System.Get("SM_CXICONSPACING") "`n`n"
+	Config.Get("4") "`n`n"
+	System.GenerateUUID() "`n`n"
+	System.GenerateUUID() "`n`n"
+	System.GenerateUUID() "`n`n"
+	)
 
 Config.Remove("3")
 

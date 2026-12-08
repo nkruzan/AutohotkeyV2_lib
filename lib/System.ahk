@@ -5,6 +5,20 @@ class System extends Object {
 	#Include System.Constants.ahk
 	static Get(Key) => SysGet(System.Constants[Key])
 
+	static GenerateUUID(braces := false, uppercase := false) {
+	    guid := Buffer(16)
+		if DllCall("ole32\CoCreateGuid", "Ptr", guid) != 0
+			throw Error("Failed to generate UUID.")
+
+		; StringFromGUID2 writes 38 characters + 1 null terminator (UTF-16)
+		strBuf := Buffer(39 * 2)
+		DllCall("ole32\StringFromGUID2", "Ptr", guid, "Ptr", strBuf, "Int", 39)
+
+		uuid := StrGet(strBuf, "UTF-16")
+		if !braces
+			uuid := Trim(uuid, "{}")
+		return uppercase ? StrUpper(uuid) : StrLower(uuid)
+	}
 	class Hash extends Object {
 		class MD5 {
 			class _ {
