@@ -7,6 +7,7 @@
 #Include Window.ahk
 #Include WindowProc.ahk
 #Include ShellHook.ahk
+#Include Void.ahk
 #Include AutomationTarget_Control.ahk
 
 class AutomationTarget_Window extends DynamicObject {
@@ -34,7 +35,7 @@ class AutomationTarget_Window extends DynamicObject {
 		}
 	}
 
-	WindowProc(*) => ""
+	WindowProc(*) => Void
 
 	ShellMessage(wParam, lParam, msg, hwnd) {
 		static HSHELL_WINDOWDESTROYED := 2
