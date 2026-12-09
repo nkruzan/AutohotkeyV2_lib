@@ -70,5 +70,11 @@ class DynamicObject_v2 extends Object {
 			}
 		}
 	}
+	
+	__AddMethod(Name,Function){
+		DefProp := {}.DefineProp
+		if(!this.base.HasOwnProp(Name))
+			DefProp( this.base, Name, {call:Function})
+	}
 
 }

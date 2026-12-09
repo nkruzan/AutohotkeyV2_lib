@@ -4,39 +4,38 @@
 #Include DynamicObject_v2.ahk
 #Include Dictionary.ahk
 #Include ShellHook.ahk
+#Include Void.ahk
 #Include AutomationTarget_Window.ahk
 
-class AdHocAutomation extends AutomationTarget_Application {
-	exe := ""
-	ahk_exe := ""
-	__New(exe){
-		super.__New()
-		this.exe := exe
-		this.ahk_exe := "ahk_exe " this.exe
-	}
-	AddMethod(Name,Function){
-		DefProp := {}.DefineProp
-		if(!this.base.HasOwnProp(Name))
-			DefProp( this.base, Name, {call:Function})
-	}
-}
-
 class AutomationTarget_Application extends DynamicObject_v2 {
-	exe := "Autohotkey64.exe"
-	ahk_exe := "ahk_exe " this.exe
+	exe := ""
+	ahk_exe => "ahk_exe " this.exe
 	Instances := Dictionary()
-	__New(){
+	ActiveInstance => this.GetActiveInstance()
+	LastInstance := ""
+
+	__New(exe:=""){
 		super.__New()
+		if(!exe)
+			exe := "Autohotkey64.exe"
+		this.exe := exe
 		this.EnableShellHook()
 		this.GetRunningInstances()
 	}
 
 	__Imports => [ShellHook]
 
+	GetActiveInstance(){
+		;TODO get active instance
+		this.LastInstance := ActiveInstance
+	}
+
 	GetRunningInstances(){
 		For hwnd in WinGetList(this.ahk_exe)
 			if(!this.Instances.Has(hwnd))
 				this.Instances[hwnd] := AutomationTarget_Window(hwnd)
 	}
-	ShellMessage(*) => ""
+
+	ShellMessage(*) => Void() ; TODO - handle new and closed instances here
+
 }
