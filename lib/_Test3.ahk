@@ -2,6 +2,7 @@
 #Requires AutoHotkey v2.0
 
 #Include SecureUserSettings.ahk
+#Include MessageQueue.ahk
 #Include Script.ahk
 #Include System.ahk
 #Include Void.ahk
@@ -27,35 +28,26 @@ class SecureSessionSettings extends SecureUserSettings {
 	Set(Key,Value) => this.Write(this.Encrypt(Value),this.SectionName(),"*" this.KeyName(Key))
 	CleanupSessionSettings(*) => Void(content := FileRead(this.file),newContent := RegExReplace(content, "m)^[ \t]*\*.*\R?", ""),FileOpen(this.file, "w").Write(newContent))
 }
-
-
-class MessageQueue extends Array {
-	class Message {
-		uuid(){
-			static uuid := System.GenerateUUID()
-			return uuid
-		}
-		Priority := 0
-	}
-	available() => this.Length
-	next() => this.first()
-	first() => this.Length ? this.RemoveAt(1) : ""
-	last() => this.Length ? this.Pop() : ""
-	class FIFO extends MessageQueue {
-		next() => this.first()
-	}
-	class LIFO extends MessageQueue {
-		next() => this.last()
-	}
-	class PRIORITY extends MessageQueue {
-		next(){
-			hk := hp := 0
-			for k,v in this
-				if( v.Has("Priority") && v.Priority >= hp )
-					hk := k, hp := v.Priority
-			return hk ? this.RemoveAt(hk) : ""
-		}
-	}
+; create the queue
+Queue := MessageQueue.PRIORITY()
+;submit messages to it
+Queue.Submit({msg:"foo"}) ; default priority
+Queue.Submit({msg:"foo3"},Priority := 3)
+Queue.Submit({msg:"foo2"},Priority := 2)
+;get next  message
+Message := Queue.get()
+;Content is what we submitted
+Content := Message.Content
+;show the msg
+Msgbox(Content.msg) ; foo3
+;process the rest of the queue
+; should see foo2 then foo
+while(Queue.Available()){
+	Message := Queue.get()
+	;Content is what we submitted
+	Content := Message.Content
+	;show the msg
+	Msgbox(Content.msg)
 }
 
 Config := UserConfig()
