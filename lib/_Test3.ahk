@@ -28,16 +28,33 @@ class SecureSessionSettings extends SecureUserSettings {
 	CleanupSessionSettings(*) => Void(content := FileRead(this.file),newContent := RegExReplace(content, "m)^[ \t]*\*.*\R?", ""),FileOpen(this.file, "w").Write(newContent))
 }
 
-class Queue extends Array {
+
+class MessageQueue extends Array {
+	class Message {
+		uuid(){
+			static uuid := System.GenerateUUID()
+			return uuid
+		}
+		Priority := 0
+	}
 	available() => this.Length
 	next() => this.first()
-	first() => this.Length ? this.RemoveAt(1) : unset 
-	last() => this.Length ? this.Pop() : unset
-	class FIFO extends Queue {
+	first() => this.Length ? this.RemoveAt(1) : ""
+	last() => this.Length ? this.Pop() : ""
+	class FIFO extends MessageQueue {
 		next() => this.first()
 	}
-	class LIFO extends Queue {
+	class LIFO extends MessageQueue {
 		next() => this.last()
+	}
+	class PRIORITY extends MessageQueue {
+		next(){
+			hk := hp := 0
+			for k,v in this
+				if( v.Has("Priority") && v.Priority >= hp )
+					hk := k, hp := v.Priority
+			return hk ? this.RemoveAt(hk) : ""
+		}
 	}
 }
 
