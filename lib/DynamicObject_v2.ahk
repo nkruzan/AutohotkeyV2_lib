@@ -5,70 +5,60 @@
 class DynamicObject_v2 extends Object {
 	__Imports => Array()
 	__New(){
-		Import(Target,Item){
+		this.__InitImports()
+	}
+	__InitImports(){
+		ImportMethods(Target,Source){
 			ImportMethod(Target,ClassName,MethodName){
-				DefProp := {}.DefineProp
-				name := ClassName
-				ClassName := %ClassName%()
-				if ClassName.base.HasOwnProp(MethodName){
-				;	MsgBox("Importing: " name "." MethodName)
-					Desc := ClassName.base.GetOwnPropDesc(MethodName)
-					DefProp( Target.base, MethodName, Desc )
-				}
+				AddMethod := {}.DefineProp, ClassName := %ClassName%()
+				if ClassName.base.HasOwnProp(MethodName)
+					MethodDescriptor := ClassName.base.GetOwnPropDesc(MethodName),AddMethod(Target.base,MethodName,MethodDescriptor)
 			}
-			if(Item is Class){
-				Target.__Import(Item)
+			if(Source is Class){
+				Target.__Import(Source)
 				return
 			}
-			If(Item is String) && InStr(Item, "."){
-				c := StrSplit(Item,".")
-				ImportMethod(Target,c[1],c[2])
+			If(Source is String) && InStr(Source, "."){
+				src := StrSplit(Source,".")
+				ImportMethod(Target,src[1],src[2])
 			}else{
 				try {
-					Item := %Item%
-					Target.__Import(Item)
+					Source := %Source%
+					Target.__Import(Source)
 				}
 			}
 		}
-		ProcessImports(Target,&Collection){
-			For ClassName in Collection
-				Import(Target,ClassName)
-		}
-		imp := this.__Imports
-		ProcessImports(this,&imp)
+		For Source in this.__Imports
+			ImportMethods(this,Source)
 	}
-
-	__Import(ClassInstances*){
-		DefProp := {}.DefineProp
-		errors := Array()
-		For c in ClassInstances {
-			target := c
-			isClass := (target is Class)
-			proto := isClass ? target.Prototype : target
-			clsObj := isClass ? target : ObjGetBase(target)
-			if (clsObj is Class) {
-				for name in clsObj.OwnProps() {
-					if (name = "Prototype")
+	__Import(ClassInstance){
+		AddMethod := {}.DefineProp
+		;errors := Array()
+;		For c in ClassInstances {
+			Source := ClassInstance
+			SourceIsClass := (Source is Class)
+			ClassProto := SourceIsClass ? Source.Prototype : Source
+			ClassObject := SourceIsClass ? Source : ObjGetBase(Source)
+			if (ClassObject is Class) {
+				for MethodName in ClassObject.OwnProps() {
+					if (MethodName = "Prototype")
 						continue
-					desc := clsObj.GetOwnPropDesc(name)
-					DefProp( this.base, Name, Desc )
+					MethodDescriptor := ClassObject.GetOwnPropDesc(MethodName)
+					AddMethod(this.base, MethodName, MethodDescriptor)
 				}
 			}
-			seen := Map()
-			curr := proto
-			while (curr && curr != Object.Prototype && curr != Any.Prototype) {
-				owner := curr.HasOwnProp("__Class") ? curr.__Class : "Instance"
-				for name in curr.OwnProps() {
-					if (name = "__Class" || seen.Has(name))
+			ProcessedClasses := Map()
+			while (ClassProto && ClassProto != Object.Prototype && ClassProto != Any.Prototype) {
+				for MethodName in ClassProto.OwnProps() {
+					if (MethodName = "__Class" || ProcessedClasses.Has(MethodName))
 						continue
-					seen[name] := true
-
-					desc := curr.GetOwnPropDesc(name)
-					DefProp( this.base, Name, Desc )
+					ProcessedClasses[MethodName] := true
+					MethodDescriptor := ClassProto.GetOwnPropDesc(MethodName)
+					AddMethod( this.base, MethodName, MethodDescriptor )
 				}
-				curr := ObjGetBase(curr)
+				ClassProto := ObjGetBase(ClassProto)
 			}
-		}
+		;}
 	}
 	
 	__AddMethod(Name,Function){
