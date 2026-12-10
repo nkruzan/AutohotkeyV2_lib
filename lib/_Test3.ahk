@@ -21,35 +21,23 @@ class SessionConfig extends SecureSessionSettings {
 	file => Script.Globals["SettingsFile"]
 }
 
-; create the queue
 Queue := MessageQueue.PRIORITY()
-;submit messages to it
-Queue.Submit({msg:"foo"}) ; default priority
-Queue.Submit({msg:"foo3"},Priority := 3)
-Queue.Submit({msg:"foo4"},Priority := 3)
-Queue.Submit({msg:"foo5"},Priority := 4)
-Queue.Submit({msg:"foo2"},Priority := 2)
-;get next  message
-Content := Queue.get()
-;show the msg
-Msgbox(Content.msg) ; foo3
-;process the rest of the queue
-; should see foo2 then foo
-while(Queue.Available()){
-	Content := Queue.get()
-	;show the msg
-	Msgbox(Content.msg)
-}
+Queue.Submit("QueueItem1") ; default priority
+Queue.Submit("QueueItem2",Priority:=MessageQueue.Message.Priority.HIGH)
+Queue.Submit("Alert!!",Priority:=MessageQueue.Message.Priority.ALERT)
+Queue.Submit("QueueItem3",Priority:=MessageQueue.Message.Priority.HIGH)
+Queue.Submit("QueueItem4",Priority:=MessageQueue.Message.Priority.LOW)
 
 Config := UserConfig()
+;these were previously set, so can be read
+;Config.Set("1","One")
+;Config.Set("2","Two")
+;Config.Set("3","Three")
+;Config.Set("4","Four")
+;Config.Set("5","Five")
+
+; these dissapear when script close
 Session := SessionConfig()
-
-Config.Set("1","One")
-Config.Set("2","Two")
-Config.Set("3","Three")
-Config.Set("4","Four")
-Config.Set("5","Five")
-
 Session.Set("1","One")
 Session.Set("2","Two")
 Session.Set("3","Three")
@@ -57,15 +45,22 @@ Session.Set("4","Four")
 Session.Set("5","Five")
 
 MsgBox(
-	System.Get("SM_CXICONSPACING") "`n`n"
-	Config.Get("4") "`n`n"
-	System.GenerateUUID() "`n`n"
-	System.GenerateUUID() "`n`n"
-	System.GenerateUUID() "`n`n"
+	"SM_CXICONSPACING: " System.Get("SM_CXICONSPACING") "`n`n"
+	"script.globals:" Script.Globals["SettingsFile"] "`n`n"
+	"config4:" Config.Get("4") "`n`n"
+	"session5:" Session.Get("5") "`n`n"
+	"uuid1:" System.GenerateUUID() "`n`n"
+	"uuid2:" System.GenerateUUID() "`n`n"
+	"uuid3:" System.GenerateUUID() "`n`n"
+	"QueueMessage1:" Queue.get() "`n`n"
+	"QueueMessage2:" Queue.get() "`n`n"
+	"QueueMessage3:" Queue.get() "`n`n"
+	"QueueMessage4:" Queue.get() "`n`n"
+	"QueueMessage5:" Queue.get() "`n`n"
 	)
 
-Config.Remove("3")
+;Config.Remove("3")
 
-Script.ListVars()
-Script.Pause()
+;Script.ListVars()
+;Script.Pause()
 Script.Exit()
