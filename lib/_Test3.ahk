@@ -33,19 +33,17 @@ Queue := MessageQueue.PRIORITY()
 ;submit messages to it
 Queue.Submit({msg:"foo"}) ; default priority
 Queue.Submit({msg:"foo3"},Priority := 3)
+Queue.Submit({msg:"foo4"},Priority := 3)
+Queue.Submit({msg:"foo5"},Priority := 4)
 Queue.Submit({msg:"foo2"},Priority := 2)
 ;get next  message
-Message := Queue.get()
-;Content is what we submitted
-Content := Message.Content
+Content := Queue.get()
 ;show the msg
 Msgbox(Content.msg) ; foo3
 ;process the rest of the queue
 ; should see foo2 then foo
 while(Queue.Available()){
-	Message := Queue.get()
-	;Content is what we submitted
-	Content := Message.Content
+	Content := Queue.get()
 	;show the msg
 	Msgbox(Content.msg)
 }

@@ -3,7 +3,7 @@
 /*
 ;example test script
 ; create the queue
-Queue := MessageQueue.PRIORITY()
+Queue := MessageQueue.Message.Priority()
 ;submit messages to it
 Queue.Submit({msg:"foo"}) ; default priority
 Queue.Submit({msg:"foo3"},Priority := 3)
@@ -26,32 +26,40 @@ while(Queue.Available()){
 */
 
 class MessageQueue extends Array {
+	
 	class Message {
 		Header := MessageQueue.Message.Header()
 		Content := ""
-		__New(Content,Priority:=1) => Void(this.Content := Content,this.Header.Priority := Priority)
+		__New(Content,Priority:=MessageQueue.Message.Priority.DEFAULT) => Void(this.Content := Content,this.Header.Priority := Priority)
 		class Header {
 			priority := 1
 			uuid := ""
-			__New(priority:=1) => Void(this.priority := priority,this.uuid := System.GenerateUUID())
+			__New(priority:=MessageQueue.Message.Priority.DEFAULT) => Void(this.priority := priority,this.uuid := System.GenerateUUID())
 		}
-
+		class Priority {
+			static LOW := 0 
+			static MED := 5 
+			static HIGH := 9
+			static ALERT := 999
+			static DEFAULT := MessageQueue.Message.Priority.MED
+		}
 	}
-	put(Content,Priority:=1) => this.submit(Content,Priority)
-	submit(Content,Priority:=1) => this.Push(MessageQueue.Message(Content,Priority))
-	get() => this.next()
+	put(Content,Priority:=MessageQueue.Message.Priority.DEFAULT) => this.submit(Content,Priority)
+	submit(Content,Priority:=MessageQueue.Message.Priority.DEFAULT) => this.Push(MessageQueue.Message(Content,Priority))
+	get(EntireMessage:=False) => this.next(EntireMessage)
 	available() => this.Length
-	next() => this.first()
+	next(EntireMessage:=False) => (EntireMessage ? this.first() : this.content(this.first()))
 	first() => this.Length ? this.RemoveAt(1) : ""
 	last() => this.Length ? this.Pop() : ""
+	content(msg) => msg.Content
 	class FIFO extends MessageQueue {
-		next() => this.first()
+		next(EntireMessage:=False) => (EntireMessage ? this.first() : this.content(this.first()))
 	}
 	class LIFO extends MessageQueue {
-		next() => this.last()
+		next(EntireMessage:=False) => (EntireMessage ? this.last() : this.content(this.last()))
 	}
 	class PRIORITY extends MessageQueue {
-		next(){
+		next(EntireMessage:=False){
 			hk := hp := 0
 			for k,v in this {
 				p := v.Header.priority
@@ -62,7 +70,8 @@ class MessageQueue extends Array {
 						hk := k, hp := p
 				}
 			}
-			return hk ? this.RemoveAt(hk) : ""
+			return hk ? (EntireMessage ? this.RemoveAt(hk) : this.content(this.RemoveAt(hk))) : ""
+			
 		}
 	}
 }
