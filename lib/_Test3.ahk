@@ -4,11 +4,67 @@
 #Include System.ahk
 #Include Script.ahk
 #Include Void.ahk
+#Include List.ahk
 #Include MessageQueue.ahk
 #Include SecureUserSettings.ahk
 #Include SecureSessionSettings.ahk
-
 F7::Script.Exit()
+#SingleInstance Force
+
+class SuperString extends DynamicObject_v2 {
+	__New() => "".base.Prototype := SuperString
+}
+
+class _Gui extends Gui {
+}
+
+
+class ClassLab {
+	class ClassList extends List {
+	}
+	class FunctionList extends Dictionary {
+	}
+	class InitList extends ClassLab.FunctionList {
+	}
+	class MethodList extends ClassLab.FunctionList {
+	}
+	class PropertyList extends Dictionary {
+	}
+	class BaseClass {
+		__Type => "ClassLab.BaseClass"
+
+		__InitList := ClassLab.InitList()
+		__AddInit(name,fname) => this.__InitList.Add(name,ObjBindMethod(this,fname))
+		__TypeList := ClassLab.ClassList()
+		__HasType(name) => this.__TypeList.contains(name)
+		__InitType() => this.__TypeList.Push(this.__Type)
+		__Properties := ClassLab.PropertyList()
+		__HasProperty(name) => this.__Properties.Has(name)
+		__AddProperty(name,value?) => this.__Properties.Add(name,IsSet(value) ? value : True)
+		__Methods := ClassLab.FunctionList()
+		__HasMethod(name) => this.__Methods.Has(name)
+		__AddMethod(name,fname?) => this.__Methods.Add(name,IsSet(fname) ? fname : True)
+;		__Extend(SourceObj,MethodName) => Void()
+
+		__ClassInit() => this.__AddInit("InitType","__InitType")
+
+		__New() => this.__types.Push(this.__type)
+	}
+
+	static extend(Target,Source) => Void()
+
+}
+
+class AutomationTarget_UI extends Gui {
+	__Imports => [_Gui]
+	__New(Name:=Script.UNDEF) => Void(super.__New(),this.Title := Name)
+}
+
+ui := AutomationTarget_UI("Some Title")
+ui.SetFont("s24")
+ui.Add("Text","w400 Center","Some Text")
+ui.Show()
+Script.Pause()
 
 Script.Globals["SettingsFile"] := "SettingsTest.ini"
 ;SettingsFile := Script.Globals["SettingsFile"]

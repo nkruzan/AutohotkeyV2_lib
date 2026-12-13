@@ -16,4 +16,6 @@ class Script extends Object {
 	static Globals := Dictionary()
 	static ID := System.Hash.MD5.String(A_ScriptName)
 	static UUID := System.GenerateUUID()
+	static UNDEF := '__undefined__'
+
 }

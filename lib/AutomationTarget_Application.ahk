@@ -5,7 +5,10 @@
 #Include Dictionary.ahk
 #Include ShellHook.ahk
 #Include Void.ahk
+#Include List.ahk
 #Include AutomationTarget_Window.ahk
+
+
 
 class AutomationTarget_Application extends DynamicObject_v2 {
 	exe := ""
@@ -27,7 +30,7 @@ class AutomationTarget_Application extends DynamicObject_v2 {
 
 	GetActiveInstance(){
 		;TODO get active instance
-		this.LastInstance := ActiveInstance
+		this.LastInstance := this.ActiveInstance
 	}
 
 	GetRunningInstances(){

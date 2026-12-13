@@ -10,6 +10,8 @@ class Dictionary extends Map {
 	__Get(Key) => this.has(key) ? this[key] : Dictionary.__NoResult
 
 	Set(Key,Value) => this[key] := Value
+	Add(Key,Value) => this[key] := Value
+	
 	Get(Key) => this.has(key) ? this[key] : Dictionary.__NoResult
 
 	haskey(key) => this.Has(key)
