@@ -86,11 +86,11 @@ Queue.Submit("QueueItem4",Priority:=MessageQueue.Message.Priority.LOW)
 
 Config := UserConfig()
 ;these were previously set, so can be read
-;Config.Set("1","One")
-;Config.Set("2","Two")
-;Config.Set("3","Three")
-;Config.Set("4","Four")
-;Config.Set("5","Five")
+Config.Set("1","One")
+Config.Set("2","Two")
+Config.Set("3","Three")
+Config.Set("4","Four")
+Config.Set("5","Five")
 
 ; these dissapear when script close
 Session := SessionConfig()
